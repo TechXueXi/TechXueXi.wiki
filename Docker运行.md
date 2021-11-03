@@ -104,7 +104,7 @@ Scheme 是一种 APP 识别标识，就像是点了资源连接(thunder://)就�
 
 学 xi 强国 App 注册的标识是`dtxuexi://`,看到这个链接，系统就会主动打开强国 APP，并传递后续的参数。
 
-那么完整的强国登录 scheme 是这样`Scheme=dtxuexi://appclient/page/study_feeds?url=http...`，这段地址就是告诉强国 APP 要打开强国 APP，并使强国 APP 访问`url`后面的地址。
+那么完整的强国登录 scheme 是这样`Scheme=dtxuexi://appclient/page/study_feeds?url=http...`，这段地址就是告诉系统要打开强国 APP，并使强国 APP 访问`url`后面的地址。
 
 所以，环境变量 Scheme 的建议配置为：
 
