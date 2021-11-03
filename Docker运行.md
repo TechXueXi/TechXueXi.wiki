@@ -2,7 +2,7 @@
 
 Dokcer 运行方式适用于服务器，云主机，路由器，树莓派等 7x24 运行的设备上。
 
-如果您不具有类似设备请选择其他[方式运行](https://github.com/TechXueXi/TechXueXi/wiki/Home#%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95-%E6%9B%B4%E6%96%B0%E6%96%B9%E6%B3%95-%E4%B8%8B%E8%BD%BD%E5%9C%B0%E5%9D%80)。
+如果您不具有类似设备请选择其他[方式运行](https://github.com/TechXueXi/TechXueXi/wiki#-%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95--%E6%9B%B4%E6%96%B0%E6%96%B9%E6%B3%95--%E4%B8%8B%E8%BD%BD%E5%9C%B0%E5%9D%80)。
 
 > 如果您对 docker 不甚了解，推荐阅读：
 
