@@ -271,6 +271,23 @@ services:
 
 接入方式请参考 https://developers.dingtalk.com/document/app/custom-robot-access/title-72m-8ag-pqw
 
+1. 在群里添加添加机器人
+
+   PC端钉钉-群设置-智能群助手-添加机器人-自定义
+
+   输入机`器人的名字`,勾选`加签`,并复制密钥。
+
+   点击完成，然后复制`Webhook`栏位 ，然后复制`access_token=`后面的全部字符。
+
+   ![image](https://user-images.githubusercontent.com/91232777/140475873-e3e29d23-7a93-4cce-94a6-6334c31867ab.png)
+
+2. 设置环境变量
+   - `Pushmode`为`1`
+   - `AccessToken`为 Webhook地址中的`access_token`
+   - `Secret`为加签步骤中的`密钥`
+
+3. 启动Docker
+
 ## 微信公众号
 
 使用注意，公众号有每天消息数量限制，请勿频繁调戏 bot。
