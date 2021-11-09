@@ -61,14 +61,210 @@ docker pull techxuexi/techxuexi-amd64:dev79
 docker pull techxuexi/techxuexi-arm64v8:latest
 ```
 
+# 快速上手
+
+> 以下示例以 `x68-64` 系统，用 `稳定版` 镜像作为参考，请按需修改
+
+## 从 shell 命令开始运行
+
+
+使用APP推送：
+
+```shell
+docker run \
+  -d --name=techxuexi \
+  -e "AccessToken=***" \
+  -e "Secret=***" \
+  -e "ZhuanXiang=True" \
+  -e "Pushmode=1" \
+  -e "CRONTIME=25 16,0 */2 * *" \
+  -e "Scheme=dtxuexi://appclient/page/study_feeds?url=" \
+  --shm-size="2g" \
+  techxuexi/techxuexi-amd64:latest
+
+```
+APP推送参数设置请看: [设置推送方式](##设置推送方式)
+
+
+使用网页面板：
+```shell
+docker run -d \
+  -e "ZhuanXiang=True" \
+  -e "Pushmode=6" \
+  -p "9980:80" \
+  --name=techxuexi-web \
+  --shm-size="2g" \
+  docker.mirror.aliyuncs.com/techxuexi/techxuexi-amd64
+  # 在前面加 docker.mirror.aliyuncs.com 可以更快速拉取镜像
+  # 不指定TAG，docker会默认使用 lates
+```
+> 运行成功后, 打开浏览器, 输入docker机器的IP:9980既可查看网页控制台 *如 127.0.0.1:9980*
+
+## 从 Docker-compose 文件开始运行
+
+> \*需要安装*docker-compose*
+
+1. 创建 docker-compose.yml 文件，以网页面板内容为参考
+
+    ```yaml
+    version: "3.6"
+
+    services:
+        techxuexi:
+            image: techxuexi/techxuexi-amd64
+            container_name: techxuexi-web
+            # 自动重启
+            restart: always
+            # 挂载目录
+            volumes:
+                - ./xuexi:/xuexi/user
+            # 打开的端口
+            ports:
+                # 打开9980端口，访问 http://ip:9980 进行控制
+                - 9980:80
+            # 设置共享内存2g（shared memory）,减少chrome崩溃
+            shm_size: 2gb
+            # 环境变量
+            environment:
+                # 将在每天0：25和18：25自动运行一次学习，防止忘记点UID开始学习
+                - CRONTIME=25 18,0 * * *
+                # 每6小时运行一次
+                # - CRONTIME=25 */6 * * *
+                # 打开专项答题
+                - ZhuanXiang=True
+                # 信息推送模式：网页模式
+                - Pushmode=6
+                # 以下爱参数网页模式不需要，其他模式请根据实际情况修改
+                # - "AccessToken={token}"
+                # - "Secret={密钥}"
+
+    ```
+2. 运行 `docker-compose up -d` 启动容器
+
+- 注意：
+
+  根据个人需求修改 `命令参数` 和 `配置文件`
+
+> 请不要无脑照搬，需要修改。**请阅读本文档所有内容后再操作**
+
+# 从头开始
+## 安装docker
+
+参考 https://docs.docker.com/engine/install/ 
+
+以Debian为例：
+在shell中依次执行
+```shell
+
+sudo -i # 获取root权限
+apt-get update
+apt-get install curl
+curl -fsSL get.docker.com -o get-docker.sh
+sh get-docker.sh --mirror Aliyun
+```
+### *安装docker-compose
+ 
+通过安装 *docker-compose* ，通过编辑 *docker-compose.yml* 文件配置各项目参数，方便维护管理，实现更多高级功能
+
+以Debian为例：
+
+```
+apt-get update
+apt-get install docker-compose
+
+```
+
 # Docker 参数
 
 Docker 运行时添加`环境变量`，`端口映射`，`目录映射`等参数，可以实现程序的自定义功能。是 docker 的运行更符合您的个性需求。
 
+通过设置各种参数，就可以将运行所产生的信息（例如登录链接/二维码、学习完成情况等）推送到您的手机或电脑，以完成登录、学习操作。
+
+以网页面板模式为例
+
+1. 配置环境变量 `Pushmode=6` ，以选择网页面板模式
+2. 容器内的`80`端口映射到宿主机`9980`端口，容器内端口必须使用`80`端口，而宿主机端口可以任意指定
+3. 配置环境变量 `"ZhuanXiang=True"` ，打开专项答题
+4. 使用 `--shm-size=2g` 设置共享内存(shared memory)为2g,减少chrome崩溃
+5. 使用 `-d` 以指定后台运行
+5. 使用 `restart=always` 以指定使用重启策略:如果容器停止，自动重启容器。
+
+- 1. 指定 *docker run* 参数 ，传入环境变量
+  ```shell
+  docker run -d \
+    -e "ZhuanXiang=True" \ #
+    -e "Pushmode=6" \
+    -p "9980:80" \
+    --name=techxuexi-web \
+    --shm-size=2g \
+    -- restart=always \
+    docker.mirror.aliyuncs.com/techxuexi/techxuexi-amd64
+    # 在前面加 docker.mirror.aliyuncs.com 可以更快速拉取镜像
+    # 不指定TAG，docker会默认使用 lates
+  ```
+
+- 2. 修改 *docker-compose.yaml* 文件 
+  ```yml
+  services:
+    techxuexi:
+        image: techxuexi/techxuexi-amd64
+        environment:
+            - Pushmode=6
+        shm_size: 2gb
+        ports:
+            - 9980:80
+        shm_size: 2gb
+
+  ```
+  
+- 3. 修改 */xuexi/user/settings.conf* 文件
+
+  ```conf
+  include required(file("../config/default_template.conf"))
+  # 以上为该文件的默认内容，请勿随意修改
+
+  addition {
+    Pushmode="6"
+  }
+  ```
+
+    由于无法直接访问docker容器内的文件，通常会使用以下方式将容器内的某个目录映射到宿主机文目录中，这样的操作有很多优点：
+
+    1. 方便配置
+    2. 重置容器不会丢失配置
+
+
+    主要通过以下方式进行目录挂载
+
+    - 在运行时使用命令 `docker run  -v "/path/to/:/xuexi/user" (其他内容)` ，进行挂载
+    - 通过配置 *docker-compose.yml* 文件进行挂载
+      ```yml
+      services:
+        techxuexi:
+            image: techxuexi/techxuexi-amd64:dev
+            volumes:
+                - /path/to/:/xuexi/user
+            (其他内容)
+      ```
+    这样，我们就可以访问宿主机中的 */path/to/* 文件夹修改配置文件，你可以使用小数点 `.` 代替当前文件夹，如 `- ./xuexi:/xuexi/user`
+
+
+往往还需要设置更多的信息，才可以正确的进行推送，目前支持的的推送方式和所需设置如下：
+
+|*Pushmode*|推送方式|所需环境变量|获取方式|详细说明|
+|:-:|:-:|:-:|:-:|:-:|
+|0|不开启||||
+|1|钉钉|*token* *secret*|[钉钉开放平台](https://developers.dingtalk.com/document/app/custom-robot-access/title-72m-8ag-pqw)|[钉钉机器人](##钉钉机器人) |
+|2|微信|**\*在配置文件中设置**|[微信公众平台接口](https://mp.weixin.qq.com/debug/cgi-bin/sandbox?t=sandbox/login)|[微信公众号（测试版）](##微信公众号)|
+|3|Server酱|*token*|https://sct.ftqq.com/|[Server 酱](##server-酱)|
+|4|pluspush|*token*|http://pushplus.hxtrip.com/||
+|5|telegram|*token* *secret*|[`@BotFather`](https://t.me/BotFather) |[Telegram Bot](##Telegram-Bot)|
+|6|网页|*IP* *端口*| `http://ip:port` |[Web 网页控制台](##web-网页控制台)|
+
+
+
 ## 参数列表
 
-- `AccessToken` 机器人授权参数。具体方法参见下方 bot 指南
-- `Secret` 机器人的授权密钥
 - `Nohead` 无窗口模式 默认值`True`，Docker 不要修改此参数
 - `Pushmode` 消息推送模式：
 
@@ -86,6 +282,8 @@ Docker 运行时添加`环境变量`，`端口映射`，`目录映射`等参数�
 
   > 6 WebPage (可视化界面互动)
 
+- `AccessToken` 机器人授权参数。具体方法参见下方 bot 指南
+- `Secret` 机器人的授权密钥
 - `ZhuanXiang` Docker 是否进行专项答题，默认 False。Docker 模式下改成 `True` 也可以进行专项答题。如果经常遇到视频题目，或者经常答题失败，建议关闭
 - `Single` Docker 多账号时会默认同时学 xi。如果主机性能欠佳，或者内存不足，建议设置为 `True` ，多个账号会依次学习。
 - `Scheme` 机器人给您发送链接时会附加 Scheme 标识，手机端使用浏览器打开该链接，可以拉起系统内指定 APP，更详细说明在本节末。
@@ -102,7 +300,7 @@ Docker 运行时添加`环境变量`，`端口映射`，`目录映射`等参数�
 
 Scheme 是一种 APP 识别标识，就像是点了资源连接(thunder://)就能打开迅雷，点击 QQ 按钮就会打开 QQ 一样。
 
-学 xi 强国 App 注册的标识是`dtxuexi://`,看到这个链接，系统就会主动打开强国 APP，并传递后续的参数。
+学 xi 强国 App 注册的标识是 `dtxuexi://` ,点击这个链接，系统就会主动打开强国 APP，并传递后续的参数。
 
 那么完整的强国登录 scheme 是这样`Scheme=dtxuexi://appclient/page/study_feeds?url=http...`，这段地址就是告诉系统要打开强国 APP，并使强国 APP 访问`url`后面的地址。
 
@@ -178,36 +376,41 @@ docker run -e "参数1=参数值1" -e "参数2=参数值2" -e "参数3=参数值
 
 ```
 docker run \
--e "AccessToken=***" \
--e "Secret=***" \
--e "ZhuanXiang=True" \
--e "Pushmode=1" \
--e "Scheme=dtxuexi://appclient/page/study_feeds?url=" \
--v /volume1/docker/xuexi/user:/xuexi/user:rw \
--d --name=techxuexi --shm-size="2g" techxuexi/techxuexi-amd64:latest
+  -e "AccessToken=***" \
+  -e "Secret=***" \
+  -e "ZhuanXiang=True" \
+  -e "Pushmode=1" \
+  -e "Scheme=dtxuexi://appclient/page/study_feeds?url=" \
+  -v /volume1/docker/xuexi/user:/xuexi/user:rw \
+  -d --name=techxuexi --shm-size="2g" techxuexi/techxuexi-amd64:latest
 ```
 
 使用 Telegram 推送 （推荐，但是需要翻墙）:
 
 ```
 docker run \
--e "AccessToken=***" \
--e "Secret=***" \
--e "ZhuanXiang=True" \
--e "Pushmode=5" \
--e "Scheme=https://techxuexi.js.org/jump/techxuexi-20211023.html?" \
--v /volume1/docker/xuexi/user:/xuexi/user:rw \
--d --name=techxuexi --shm-size="2g" techxuexi/techxuexi-amd64:latest
+  -e "AccessToken=***" \
+  -e "Secret=***" \
+  -e "ZhuanXiang=True" \
+  -e "Pushmode=5" \
+  -e "Scheme=https://techxuexi.js.org/jump/techxuexi-20211023.html?" \
+  -v /volume1/docker/xuexi/user:/xuexi/user:rw \
+  -d --name=techxuexi --shm-size="2g" techxuexi/techxuexi-amd64:latest
 ```
 
 # 群晖 Docker 设置
 
+
+> 推荐通过ssh链接群晖使用 `docker run` 或者 `docker-compose` 指令运行，用群晖界面直接设置会导致共享内存不足，进而会导致chrome崩溃，崩溃也有解决办法，就是ssh进去找到docker容器的配置文件进行修改。脱了裤子放屁~
+
 Docker 的安装就不赘述，直接从搜索注册表开始
 
 在注册表中搜索`techxuexi`根据你的版本，选择 arm 或者 amd 进行下载
+
 ![image](https://user-images.githubusercontent.com/91232777/134791915-2a49ff12-56ed-4808-8400-58c5c491757b.png)
 
 下载完成之后，到镜像中双击启动
+
 ![image](https://user-images.githubusercontent.com/91232777/134791968-1f206822-2d67-496c-884d-7ec51d446b85.png)
 
 点击`高级设置`
@@ -217,41 +420,19 @@ Docker 的安装就不赘述，直接从搜索注册表开始
   点击`添加文件夹`
 
   文件夹选择群晖里创建的某个文件夹，挂载路径输入`/xuexi/user`
+
   ![image](https://user-images.githubusercontent.com/91232777/134792036-88d34874-6be0-4fc9-b733-cfa8d82c2804.png)
 
 - 设置环境变量 各个变量具体值参照上方说明
 
   建议根据个人需求设置`AccessToken`、`Secret`、`Pushmode`、`CRONTIME`。其他值不建议更改。
+  
   ![image](https://user-images.githubusercontent.com/91232777/134792091-e2e504cb-4bb6-44ff-86fc-783cd3508a44.png)
 
 设置完成之后，下一步运行即可。
+
 ![image](https://user-images.githubusercontent.com/91232777/134792177-0465276b-00ef-4513-9cc7-c39f253d82b0.png)
 
-# Docker-compose 设置
-
-在任意文件夹中创建`docker-compose.yml`文件、`user`文件夹，
-
-```
-version: '3.5'
-services:
-  xuexi:
-    image: techxuexi/techxuexi-amd64:dev53
-    container_name: xuexi
-    restart: unless-stopped
-    volumes:
-       - ./user:/xuexi/user
-    environment:
-      - AccessToken=
-      - Secret=
-      - Pushmode=
-      - CRONTIME=30 9 * * *
-    build:
-      context: .
-      shm_size: '2gb'
-    shm_size: '2gb'
-```
-
-根据个人需求修改 yml 文件，然后运行`docker-compose up -d`启动即可
 
 # 通知机器人配置
 
@@ -333,9 +514,13 @@ services:
 ### 微信配置
 
 1. 微信登录[微信公众号号测试账号申请](https://mp.weixin.qq.com/debug/cgi-bin/sandbox?t=sandbox/login)
-2. 扫码登陆后，系统将会分配一个测试公众号，如下图![image](https://user-images.githubusercontent.com/91232777/139524259-5ec2fedf-6857-4c9c-ad68-cca23e5db299.png)
+2. 扫码登陆后，系统将会分配一个测试公众号，如下图
+
+    ![image](https://user-images.githubusercontent.com/91232777/139524259-5ec2fedf-6857-4c9c-ad68-cca23e5db299.png)
 3. 下拉到`测试号二维码`，扫码关注公众号，**并给公众号发任意消息**
-4. 成功后将看到你的微信号![image](https://user-images.githubusercontent.com/91232777/139524350-f99d6754-080d-4d93-8879-48868da3ee06.png)
+4. 成功后将看到你的微信号
+
+    ![image](https://user-images.githubusercontent.com/91232777/139524350-f99d6754-080d-4d93-8879-48868da3ee06.png)
 5. 在`/xuexi/user/settings.conf`中添加微信配置
    ```
    addition {
@@ -364,7 +549,9 @@ services:
       }
    }
    ```
-2. 在【接口配置信息】中填入`URL`和第 1 步的`token`。![image](https://user-images.githubusercontent.com/91232777/139572541-42184b52-350c-4c49-b646-d763f16b715f.png)
+2. 在【接口配置信息】中填入`URL`和第 1 步的`token`。
+
+    ![image](https://user-images.githubusercontent.com/91232777/139572541-42184b52-350c-4c49-b646-d763f16b715f.png)
 
    **图中 url 仅为参考，请以文档为准**
 
@@ -391,7 +578,8 @@ services:
 
 配置成功之后，给公众号发送`/help`即可获得答复，如果没有，检查第一步中的 openid 是不是你的微信号。**只有主账号才能使用指令**
 
-首先，给公众号发送 `/init` 初始化订阅号菜单,操作成功后等菜单出现，或者重新关注微信号，即可看到菜单，
+首先，给公众号发送 `/init` 初始化订阅号菜单,操作成功后等菜单出现，或者重新关注微信号，即可看到菜单
+
 ![image](https://user-images.githubusercontent.com/91232777/139573137-141675e4-8939-4ce4-8cff-4432e7ff6fd8.png)
 
 点击`我的-账号编码`获取微信号编码。
@@ -410,13 +598,14 @@ services:
 2. 给你的公众号发送`/add`指令，让`用户A`登录。你可以获得 ta 的数字 ID
 3. 给你的公众号发送`/bind 用户A的账号编码 用户A的数字ID`绑定成功后，`用户A`就可以自己学习和查分了。
 
-`/unbind 微信编码` 解绑指定用户。
+`\unbind 微信编码` 解绑指定用户。
 
 ### 微信模板的使用
 
 由于测试号的额度都有限制，所以将部分信息换方式发送，以降低某个额度用尽
 
 1. 在【模板消息接口】中添加两个模板。
+   
    ![image](https://user-images.githubusercontent.com/91232777/139628474-0fef3561-dc98-4fbd-b80e-7462bdf9cc6a.png)
 
    标题和内容任意，但是要保留`{{XXXX.DATA}}`。
@@ -510,7 +699,146 @@ services:
 `/update` 更新本地代码， `/update`指令支持参数 如`/update --rebase`
 
 **要做好分流**
+## Web 网页控制台
+特点：
 
+> 无需繁琐配置
+
+> 支持消息推送
+
+> 支持图片推送
+
+> 支持指令互动
+
+> 支持多账户
+
+> 支持退出
+
+缺点：
+
+> 最少每两天手动打开网页检查登录
+
+> 最少每两天按时打开网页检查学习
+
+> 所有人都可以管理学习界面
+
+> 无公网需内网穿透
+
+> *user_status.json* 文件经常出问题，需要经常检查。
+
+打开网页控制台方法：
+
+1. 直接传入 "Pushmode=1" 环境变量 *推荐
+2. 在 */xuexi/user/settings.conf* 文件结尾添加 `addition.Pushmode="6"`
+
+    ```conf
+    include required(file("../config/default_template.conf"))
+    # 以上为该文件的默认内容，请勿随意修改
+
+    addition {
+        Pushmode="6"
+    }
+    ```
+3. 使用其他模式时，运行 `docker exec techxuexi-wx python3 webserverListener.py` 
+    - *techxuexi-wx* 为你的容器名称或ID，你可以用 `docker ps` 命令列出你的容器
+
+> 注意，你需要将80端口映射到容器外部
+
+
+当运行成功后，网页控制面板的地址就是 ip:端口，例如：安装docker机器为 *192.168.1.102* ，映射的端口为 *9980* 端口，那么管理地址就是 *192.168.1.102:9980*，接下来按照以下流程进行登录学习
+
+1. 打开网页后，点击 **添加用户**
+2. 滑动到下面消息区和二维码区，耐心等待几秒钟
+3. 消息区出现 **💠点此登录，五分钟有效☣️** ，二维码区出现二维码
+    - 手机浏览器打开的：直接点击 **💠点此登录，五分钟有效☣️**  按钮，跳转到学习强国进行登录，点击多次不跳转的请换个浏览器试试。
+    - 电脑浏览器打开的：在手机上打开**学习强国APP** -> 点击上方搜索框右边的**扫码**按钮，扫描电脑上的二维码进行登录，扫码后卡住的返回再扫一次。
+4. 登录成功后，返回网页，等待一会或者点击刷新用户状态，页面会显示你的**UID**和**账户状态**等信息。
+5.　手动点击**UID**开始学习
+    - 你可以设置 `CRONTIME` 环境变量，当 *cron* 达到设定的时间，即可自动给学习。
+    - 例如 `CRONTIME` 环境变量设置为 `25 */6 * * *` 每6小时于25分钟时运行一次，完成自动学习。
+
+内外穿透：
+配合运行一个FRPC、花生壳等支持内网穿透docker，完成内外穿透。使用方法请自行搜索
+
+> 搭配frps参考如下：
+
+- 以下服务由 https://freefrp.net/ 所有者提供，若您不想将您的服务内容提供在此教程中，请联系我们。
+
+1. 创建 *docker-compose.yml* 文件，内容参考如下
+    ```yml
+    version: "3.6"
+
+    services:
+        techxuexi-web:
+            image: techxuexi/techxuexi-amd64:dev
+            container_name: techxuexi
+            restart: always
+            volumes:
+                - ./xuexi:/xuexi/user
+            ports:
+                - 9980:80
+            shm_size: 2gb
+            environment:
+                - CRONTIME=5 22,0,8,9 * * *
+                - Pushmode=6
+                - ZhuanXiang=True
+
+        frpc-techxuexi:
+            image: snowdreamtech/frpc
+            container_name: frpc-techxuexi
+            restart: always
+            # 开放frpc管理端口，便于在线配置文件
+            ports:
+                - 9981:9981
+            volumes:
+                - ./frpc-techxuexi/:/etc/frp/
+            links:
+                - techxuexi-web
+    ```
+2. 创建 *frpc-techxuexi* 文件夹，并在该文件夹中创建 *frpc.ini* 文件，参考如下：
+    ```ini
+    [common]
+
+    server_addr = frp.freefrp.net
+    server_port = 7000
+    token = freefrp.net
+
+    protocol = tcp
+    pool_count = 5
+    user = techxuexi
+
+    ; frpc管理配置
+    admin_addr = 0.0.0.0
+    admin_port= 9981
+    admin_user = admin
+    admin_pwd = admin
+    ; xuexi-web配置
+    [http_xuexi]
+    type = http
+    subdomain = xuexi-web ;请修改此处
+    local_ip = techxuexi-web
+    local_port = 80
+    # 鉴权,需要输入用户名和密码才能打开
+    ; http_user = user
+    ; http_pwd = passwd
+
+    ; 以下为本机FRPC管理界面，如不需要请勿添加
+
+    ; [http_admin_UI]
+    ; type = http
+    ; subdomain = xuexi-admin
+    ; local_ip = localhost
+    ; local_port = 9981
+
+    ```
+3. 执行 `docker-compose up -d` 
+4. 打开 xuexi-web.frp.freefrp.net 即可访问您的网页控制台
+
+> 建议自行搭建FRPS服务器以获得稳定服务， frp配置请参考：https://github.com/fatedier/frp/blob/dev/README_zh.md 
+
+配合nginx可以进行更多操作：
+- 如果需要设置登录验证请参考 https://www.baidu.com/s?wd=nginx%20登录认证
+- 如果需要设置IP限制请参考 https://www.baidu.com/s?wd=nginx%20ip限制
 # 其他说明
 
 多账号：
@@ -521,51 +849,6 @@ services:
 
 其他没有固定下来的用法，请加群了解。
 
-## Web 网页控制台
-
-参考 telegram 需要打开端口映射
-
-docker 指令
-
-```sh
-
-
-docker run \
-  -e "AccessToken=***" \
-  -e "Secret=***" \
-  -e "ZhuanXiang=True" \
-  -e "Pushmode=1" \
-  -e "Scheme=https://techxuexi.js.org/jump/techxuexi-20211023.html?" \
-  -v /volume1/docker/xuexi/user:/xuexi/user:rw \
-  -d --name=techxuexi --shm-size="2g" \
-  -p 9980:80 \
-  techxuexi/techxuexi-amd64:latest
-
-```
-
-docker-config.yaml 配置
-
-```yaml
-version: '3.5'
-services:
-  xuexi:
-    image: techxuexi/techxuexi-amd64
-    container_name: xuexi
-    restart: unless-stopped
-    ports:
-      - 9980:80/tcp
-    volumes:
-      - ./user:/xuexi/user
-    environment:
-      - Scheme=https://techxuexi.js.org/jump/techxuexi-20211023.html?
-      - ZhuanXiang=True
-      - Pushmode=6
-      - CRONTIME=30 9 * * *
-    build:
-      context: .
-      shm_size: '2gb'
-    shm_size: '2gb'
-```
 
 **[交流群地址及说明](https://github.com/TechXueXi/TechXueXi/issues/14)**
 
