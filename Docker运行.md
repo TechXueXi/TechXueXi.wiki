@@ -72,14 +72,15 @@ docker pull techxuexi/techxuexi-arm64v8:latest
 
 ```shell
 docker run \
-  -d --name=techxuexi \
+  -ti --rm \
+  --name=techxuexi \
+  --shm-size="2g" \
   -e "AccessToken=***" \
   -e "Secret=***" \
   -e "ZhuanXiang=True" \
   -e "Pushmode=1" \
   -e "CRONTIME=25 16,0 */2 * *" \
   -e "Scheme=dtxuexi://appclient/page/study_feeds?url=" \
-  --shm-size="2g" \
   techxuexi/techxuexi-amd64:latest
 
 ```
@@ -88,13 +89,15 @@ APP推送参数设置请看: [设置推送方式](##设置推送方式)
 
 使用网页面板：
 ```shell
-docker run -d \
+docker run \
+  -ti --rm \
+  --name=techxuexi-web \
+  --shm-size="2g" \
   -e "ZhuanXiang=True" \
   -e "Pushmode=6" \
   -p "9980:80" \
-  --name=techxuexi-web \
-  --shm-size="2g" \
   docker.mirror.aliyuncs.com/techxuexi/techxuexi-amd64
+  
   # 在前面加 docker.mirror.aliyuncs.com 可以更快速拉取镜像
   # 不指定TAG，docker会默认使用 lates
 ```
@@ -183,41 +186,48 @@ Docker 运行时添加`环境变量`，`端口映射`，`目录映射`等参数�
 以网页面板模式为例
 
 1. 配置环境变量 `Pushmode=6` ，以选择网页面板模式
-2. 容器内的`80`端口映射到宿主机`9980`端口，容器内端口必须使用`80`端口，而宿主机端口可以任意指定
-3. 配置环境变量 `"ZhuanXiang=True"` ，打开专项答题
-4. 使用 `--shm-size=2g` 设置共享内存(shared memory)为2g,减少chrome崩溃
+2. 容器内的 `80` 端口映射到宿主机 `9980` 端口，容器内端口必须使用 `80` 端口，而宿主机端口可以任意指定
+3. 配置环境变量 `ZhuanXiang=True` ，打开专项答题
+4. 使用 `--shm-size=2g` 设置共享内存(shared memory)为2g, 减少chrome崩溃
 5. 使用 `-d` 以指定后台运行
 5. 使用 `restart=always` 以指定使用重启策略:如果容器停止，自动重启容器。
 
+有以下几种方法进行设置
 - 1. 指定 *docker run* 参数 ，传入环境变量
   ```shell
   docker run -d \
-    -e "ZhuanXiang=True" \ #
+    -e "ZhuanXiang=True" \
     -e "Pushmode=6" \
     -p "9980:80" \
     --name=techxuexi-web \
     --shm-size=2g \
-    -- restart=always \
+    --restart=always \
     docker.mirror.aliyuncs.com/techxuexi/techxuexi-amd64
+
     # 在前面加 docker.mirror.aliyuncs.com 可以更快速拉取镜像
     # 不指定TAG，docker会默认使用 lates
   ```
 
-- 2. 修改 *docker-compose.yaml* 文件 
+- 2. 通过 *docker-compose.yaml* 文件 ，传入环境变量
   ```yml
   services:
     techxuexi:
-        image: techxuexi/techxuexi-amd64
-        environment:
-            - Pushmode=6
+        image: docker.mirror.aliyuncs.com/techxuexi/techxuexi-amd64
+        container_name: techxuexi-web
+        restart: always
         shm_size: 2gb
         ports:
             - 9980:80
-        shm_size: 2gb
+        environment:
+            - Pushmode=6
+            - ZhuanXiang=True
 
   ```
-  
-- 3. 修改 */xuexi/user/settings.conf* 文件
+  运行 `docker-compose up -d` 命令, 后台运行
+  > 以上两种方法是等效的,请选择合适的方法运行
+
+
+- 3. 通过修改 */xuexi/user/settings.conf* 文件配置
 
   ```conf
   include required(file("../config/default_template.conf"))
@@ -227,6 +237,8 @@ Docker 运行时添加`环境变量`，`端口映射`，`目录映射`等参数�
     Pushmode="6"
   }
   ```
+    详细配置请参考: [配置文件介绍](https://github.com/TechXueXi/TechXueXi/wiki/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6) 
+
 
     由于无法直接访问docker容器内的文件，通常会使用以下方式将容器内的某个目录映射到宿主机文目录中，这样的操作有很多优点：
 
