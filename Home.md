@@ -132,9 +132,9 @@ TechXueXi 为 python 学 xi 交流的开源非营利项目，仅作为程序员�
 ## 运行方式
 
 1. [Docker 运行](https://github.com/TechXueXi/TechXueXi/wiki/Docker运行)
-2. [一般运行](https://github.com/TechXueXi/TechXueXi/wiki/一般运行)
-3. [源码运行](https://github.com/TechXueXi/TechXueXi/wiki/源码运行)
-4. [浏览器辅助脚本](https://github.com/TechXueXi/TechXueXi/wiki/浏览器脚本)
+2. [一般运行](https://github.com/TechXueXi/TechXueXi/wiki/%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95-%E6%9B%B4%E6%96%B0%E6%96%B9%E6%B3%95-%E4%B8%8B%E8%BD%BD%E6%96%B9%E5%BC%8F)
+3. [源码运行](https://github.com/TechXueXi/TechXueXi/wiki/%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95-%E6%9B%B4%E6%96%B0%E6%96%B9%E6%B3%95-%E4%B8%8B%E8%BD%BD%E6%96%B9%E5%BC%8F)
+4. [浏览器辅助脚本](https://github.com/TechXueXi/TechXueXi-js)
 
 # 📑 常见问题
 
