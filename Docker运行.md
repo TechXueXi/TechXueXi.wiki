@@ -79,12 +79,12 @@ docker run \
   -e "Secret=***" \
   -e "ZhuanXiang=True" \
   -e "Pushmode=1" \
-  -e "CRONTIME=25 16,0 */2 * *" \
+  -e "CRONTIME=25 16,0 * * *" \
   -e "Scheme=dtxuexi://appclient/page/study_feeds?url=" \
   techxuexi/techxuexi-amd64:latest
 
 ```
-APP推送参数设置请看: [设置推送方式](##设置推送方式)
+APP推送参数设置请看: [设置推送方式](https://github.com/TechXueXi/TechXueXi/wiki/Docker%E8%BF%90%E8%A1%8C#docker-%E5%8F%82%E6%95%B0)
 
 
 使用网页面板：
