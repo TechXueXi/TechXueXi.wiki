@@ -269,7 +269,7 @@ Docker 运行时添加`环境变量`，`端口映射`，`目录映射`等参数�
 |1|钉钉|*token* *secret*|[钉钉开放平台](https://developers.dingtalk.com/document/app/custom-robot-access/title-72m-8ag-pqw)|[钉钉机器人](##钉钉机器人) |
 |2|微信|**\*在配置文件中设置**|[微信公众平台接口](https://mp.weixin.qq.com/debug/cgi-bin/sandbox?t=sandbox/login)|[微信公众号（测试版）](##微信公众号)|
 |3|Server酱|*token*|https://sct.ftqq.com/|[Server 酱](##server-酱)|
-|4|pluspush|*token*|http://pushplus.hxtrip.com/||
+|4|pluspush|*token*|http://www.pushplus.plus||
 |5|telegram|*token* *secret*|[`@BotFather`](https://t.me/BotFather) |[Telegram Bot](##Telegram-Bot)|
 |6|网页|*IP* *端口*| `http://ip:port` |[Web 网页控制台](##web-网页控制台)|
 
