@@ -563,9 +563,7 @@ Docker 的安装就不赘述，直接从搜索注册表开始
    ```
 2. 在【接口配置信息】中填入`URL`和第 1 步的`token`。
 
-    ![image](https://user-images.githubusercontent.com/91232777/139572541-42184b52-350c-4c49-b646-d763f16b715f.png)
-
-   **图中 url 仅为参考，请以文档为准**
+   ![image](https://user-images.githubusercontent.com/91232777/143664914-96d4e0fa-6224-4cf9-8ac0-967a4a0d86e2.png)
 
    URL：`http://你的域名或IP地址:端口号/wechat`
 
