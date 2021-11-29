@@ -713,20 +713,20 @@ Docker 的安装就不赘述，直接从搜索注册表开始
 **要做好分流**
 
 ### TG 详细步骤：
-1、准备环境
-（1）已翻墙的路由器（硬路由、软路由均可）；
+1. 准备环境
+（1）已翻墙的路由器（硬路由. 软路由均可）；
 （2）既然已翻墙，路由器肯定有相关软件，比如 ssr，clash 等，这些软件一般自带 http 或者 socks 代理服务（有些需要自己在配置文件里把 allow lan 设为 true）
 （3）docker。docker 可以建在翻墙的路由器里（这样上面（2）的代理服务就不需要了），也可以建在不翻墙的设备上（需要代理服务）
-2、打开 https://t.me/BotFather，发送`/newbot`，这时候第一步问你什么昵称，随便设置，比如 xuexi；第二步问你什么 ID，这时候必须设为一个其他人没用过的 ID，比如 techxuexi_bot（这个其实已经用过，此处仅作为步骤说明）。完了之后会获取一串很复杂的代码，这就是所谓的 AccessToken
-3、打开 https://t.me/userinfobot，点击对话，马上就会给你一串数字（我猜测是 TG 的用户 ID，类似以前我们的 QQ 号，这个不像 AccessToken，永远不会变），这串数字就是 Secret
-4、打开 https://t.me/techxuexi_bot（这个注意要替换成你自己设置的 ID），点击对话，或者发送/start，这个机器人就启用了，以后交互都在这个机器人，前面两个 BotFather、userinfobot 就没用了，但也别去删除
-5、用记事本建立一个 `docker-compose.yml`，内容如下（括号部分为说明，实际用的时候通通删掉）：
+2. 打开 https://t.me/BotFather ，发送`/newbot`，这时候第一步问你什么昵称，随便设置，比如 xuexi；第二步问你什么 ID，这时候必须设为一个其他人没用过的 ID，比如 techxuexi_bot（这个其实已经用过，此处仅作为步骤说明）。完了之后会获取一串很复杂的代码，这就是所谓的 AccessToken
+3. 打开 https://t.me/userinfobot ，点击对话，马上就会给你一串数字（我猜测是 TG 的用户 ID，类似以前我们的 QQ 号，这个不像 AccessToken，永远不会变），这串数字就是 Secret
+4. 打开 https://t.me/techxuexi_bot （这个注意要替换成你自己设置的 ID），点击对话，或者发送/start，这个机器人就启用了，以后交互都在这个机器人，前面两个 BotFather. userinfobot 就没用了，但也别去删除
+5. 用记事本建立一个 `docker-compose.yml`，内容如下（括号部分为说明，实际用的时候通通删掉）：
 
 ```
 version: '3.5'
 services:
   xuexi:
-    image: techxuexi/techxuexi-amd64: dev80（A、amd64 还是其他根据你自己路由器的 CPU 选择，见 https://hub.docker.com/u/techxuexi；B、现在没有 latest，暂用 dev80 过渡）
+    image: techxuexi/techxuexi-amd64: dev80（A. amd64 还是其他根据你自己路由器的 CPU 选择，见 https://hub.docker.com/u/techxuexi；B. 现在没有 latest，暂用 dev80 过渡）
     container_name: xuexi
     restart: unless-stopped
     volumes:
@@ -744,15 +744,15 @@ services:
     shm_size: '2gb'
 ```
 
-6、winscp 进入路由器的 root 文件夹（如果用 root 登录的话），在 root 文件夹里新建 xuexi 文件夹，把步骤 5 生成的 docker-compose.yml 放入 xuexi 文件夹里，在学习文件夹里再新建一个空白的 user 文件夹。
-7、putty 登录路由器（root），分别执行：
+6. winscp 进入路由器的 root 文件夹（如果用 root 登录的话），在 root 文件夹里新建 xuexi 文件夹，把步骤 5 生成的 docker-compose.yml 放入 xuexi 文件夹里，在学习文件夹里再新建一个空白的 user 文件夹。
+7. putty 登录路由器（root），分别执行：
 
 `cd xuexi`
 
 `docker compose up -d`
 
 这时候开始拉取并新建 xuexi 容器，有可能第一次会报错（xxx 文件夹不存在之类），不用管，再执行一遍 `docker compose up -d` 即可
-8、根据步骤 1 准备环境里的说明，如果你 docker 是建在已翻墙的路由器里，这时候就不用继续看下去了（你的机器人应该已经推送消息了），记得把分流做好，否则学习强国一直在用代理学习的话会有问题
+8. 根据步骤 1 准备环境里的说明，如果你 docker 是建在已翻墙的路由器里，这时候就不用继续看下去了（你的机器人应该已经推送消息了），记得把分流做好，否则学习强国一直在用代理学习的话会有问题
 如果 docker 建在不翻墙的设备里，接下去设置代理：
 步骤 6 不是建了 user 文件夹么，步骤 7 新建 xuexi 容器成功后，会发现 user 文件夹多了一个 `settings.conf`，里面只有一行字
 `include required(file("../config/default_template.conf"))`
