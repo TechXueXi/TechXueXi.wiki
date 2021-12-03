@@ -265,15 +265,15 @@ Docker 运行时添加`环境变量`，`端口映射`，`目录映射`等参数�
 
 往往还需要设置更多的信息，才可以正确的进行推送，目前支持的的推送方式和所需设置如下：
 
-|*Pushmode*|推送方式|所需环境变量|获取方式|详细说明|
-|:-:|:-:|:-:|:-:|:-:|
-|0|不开启||||
-|1|钉钉|*token* *secret*|[钉钉开放平台](https://developers.dingtalk.com/document/app/custom-robot-access/title-72m-8ag-pqw)|[钉钉机器人](##钉钉机器人) |
-|2|微信|**\*在配置文件中设置**|[微信公众平台接口](https://mp.weixin.qq.com/debug/cgi-bin/sandbox?t=sandbox/login)|[微信公众号（测试版）](##微信公众号)|
-|3|Server酱|*token*|https://sct.ftqq.com/|[Server 酱](##server-酱)|
-|4|pluspush|*token*|http://www.pushplus.plus||
-|5|telegram|*token* *secret*|[`@BotFather`](https://t.me/BotFather) |[Telegram Bot](##Telegram-Bot)|
-|6|网页|*IP* *端口*| `http://ip:port` |[Web 网页控制台](##web-网页控制台)|
+|*Pushmode*|推送方式|所需环境变量|获取方式|详细说明|推送方式特点|
+|:-:|:-:|:-:|:-:|:-:|:-:|
+|0|不开启|||||
+|1|钉钉|*token* *secret*|[钉钉开放平台](https://developers.dingtalk.com/document/app/custom-robot-access/title-72m-8ag-pqw)|[钉钉机器人](##钉钉机器人) |配置较麻烦，小白慎入此坑|
+|2|微信|**\*在配置文件中设置**|[微信公众平台接口](https://mp.weixin.qq.com/debug/cgi-bin/sandbox?t=sandbox/login)|[微信公众号（测试版）](##微信公众号)|配置麻烦，但支持指令，小白慎入此坑|
+|3|Server酱|*token*|https://sct.ftqq.com/|[Server 酱](##server-酱)|配置简单|
+|4|pluspush|*token*|http://www.pushplus.plus||配置简单|
+|5|telegram|*token* *secret*|[`@BotFather`](https://t.me/BotFather) |[Telegram Bot](##Telegram-Bot)|推荐方式。支持指令。只是配置的话，简单，配置难度在翻墙上。暂时不支持修改 tg 网址的代理方式|
+|6|网页|*IP* *端口*| `http://ip:port` |[Web 网页控制台](##web-网页控制台)|推荐方式。有公网IP时使用。配置较麻烦，小白慎入此坑|
 
 
 
