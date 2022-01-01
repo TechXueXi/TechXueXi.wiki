@@ -804,7 +804,7 @@ addition {
 
 打开网页控制台方法：
 
-1. 直接传入 "Pushmode=1" 环境变量 *推荐
+1. 直接传入 "Pushmode=6" 环境变量 *推荐
 2. 在 */xuexi/user/settings.conf* 文件结尾添加 `addition.Pushmode="6"`
 
     ```conf
