@@ -749,9 +749,9 @@ services:
 
 `cd xuexi`
 
-`docker compose up -d`
+`docker-compose up -d`
 
-这时候开始拉取并新建 xuexi 容器，有可能第一次会报错（xxx 文件夹不存在之类），不用管，再执行一遍 `docker compose up -d` 即可
+这时候开始拉取并新建 xuexi 容器，有可能第一次会报错（xxx 文件夹不存在之类），不用管，再执行一遍 `docker-compose up -d` 即可
 8. 根据步骤 1 准备环境里的说明，如果你 docker 是建在已翻墙的路由器里，这时候就不用继续看下去了（你的机器人应该已经推送消息了），记得把分流做好，否则学习强国一直在用代理学习的话会有问题
 如果 docker 建在不翻墙的设备里，接下去设置代理：
 步骤 6 不是建了 user 文件夹么，步骤 7 新建 xuexi 容器成功后，会发现 user 文件夹多了一个 `settings.conf`，里面只有一行字
