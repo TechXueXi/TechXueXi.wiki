@@ -833,6 +833,9 @@ addition {
     - 你可以设置 `CRONTIME` 环境变量，当 *cron* 达到设定的时间，即可自动给学习。
     - 例如 `CRONTIME` 环境变量设置为 `25 */6 * * *` 每6小时于25分钟时运行一次，完成自动学习。
 
+## **Q:** doker web 密码是
+**A:** techxuexi techxuexi.js.org
+
 内外穿透：
 配合运行一个FRPC、花生壳等支持内网穿透docker，完成内外穿透。使用方法请自行搜索
 
